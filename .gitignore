@@ -1,2 +1,47 @@
+# All ignore rules for minifish live in this one file.
+# A "dir/**/x" rule matches x anywhere below dir/, like a rule written in dir/.gitignore.
+
+# Training data and checkpoints (large, downloaded or regenerated)
 training/data/
 training/checkpoints/
+
+# Python virtual environments (.venv on Linux, .venv-mac on the Mac)
+.venv*/
+
+# src: engine build outputs, generated nets and packaging
+src/**/*.xz
+src/**/*.gz
+src/**/*.rearranged*
+src/**/*.o
+src/**/.depend
+src/**/stockfish*
+src/**/__pycache__
+src/**/*.prof*
+src/**/e
+src/**/e.7z
+src/**/*.tar
+
+# wide_ternary (Bot A)
+wide_ternary/**/results/
+wide_ternary/eval/bin/
+wide_ternary/eval/books/
+wide_ternary/**/__pycache__/
+wide_ternary/**/*.pyc
+
+# sparsed_sherry (Bot B)
+sparsed_sherry/**/results/
+sparsed_sherry/**/__pycache__/
+sparsed_sherry/**/*.pyc
+
+# wide_binary (Bot D)
+wide_binary/**/results/
+wide_binary/**/__pycache__/
+wide_binary/**/*.pyc
+
+# xnor
+xnor/**/results/
+xnor/**/__pycache__/
+xnor/**/*.pyc
+
+# Local conversation exports
+cloud/droplet_setup_conversation.md

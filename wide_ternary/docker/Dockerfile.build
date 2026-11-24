@@ -1,0 +1,12 @@
+# Engine builds and size measurements: Debian trixie, clang 19 (as used for linrock's
+# 64 KiB submission, src/tar_gz_prep_v2.sh), 7z, zopfli. Same recipe as the local
+# "minifish-dev-trixie" image.   wide_ternary/run.sh --build-tools
+FROM debian:trixie-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential clang libclang-rt-dev llvm make git python3 python3-numpy \
+    p7zip-full zopfli xz-utils bzip2 zip util-linux \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+CMD ["bash"]

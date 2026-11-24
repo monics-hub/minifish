@@ -1,0 +1,33 @@
+# Local training environment: PyTorch (CPU) + numpy.
+#
+# Why not bullet? bullet (the trainer linrock used) has NO CPU backend --
+# every revision is GPU-only (CUDA at the Dec-2024 rev matching linrock's
+# config; cuda/rocm/metal on current main). On this GPU-less machine the
+# scaled-down pipeline therefore runs on a PyTorch reimplementation of the
+# exact same architecture/loss/quantization, which is also the natural tool
+# for the binary/ternary QAT experiments (bullet has no QAT support).
+#
+# For faithful full-scale replication on a GPU machine, use bullet pinned at
+# revision 77cb65e3dd25f0c12e043e18929563119efb6fb2 (Dec 2024, matches the
+# flat `bullet_lib::{inputs, loader, ...}` API of linrock's training/*.rs):
+#   git clone https://github.com/jw1912/bullet && cd bullet
+#   git checkout 77cb65e3
+#   cp /path/to/training/*.rs examples/   # then: cargo r -r --example <name>
+FROM python:3.11-slim-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir \
+    torch --index-url https://download.pytorch.org/whl/cpu \
+ && pip install --no-cache-dir numpy
+
+# zstd: decompress .bullet.bin.zst training data (partial downloads OK)
+# chess: used only by verify_fidelity.py (FEN handling in the fidelity check)
+RUN apt-get update && apt-get install -y --no-install-recommends zstd \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir chess
+
+WORKDIR /train
+CMD ["bash"]

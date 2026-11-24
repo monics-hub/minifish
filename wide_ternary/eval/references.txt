@@ -1,0 +1,5 @@
+# Fixed reference engines for spec (a): <name> <engine path relative to wide_ternary/>
+# Must be full UCI builds. Build linrock's shipped engine with:
+#   ./run.sh build bash scripts/build_engine.sh ../src results/engines/linrock bench
+linrock-shipped results/engines/linrock/stockfish-bench
+# Add more fixed references here (e.g. a weaker/stronger engine), one per line.

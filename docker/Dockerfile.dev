@@ -1,0 +1,26 @@
+# Build & packaging environment for the minifish engine.
+# Contains everything linrock's build scripts need: gcc, clang, make,
+# plus all compressors used for the 64KiB submission (7z, zopfli, xz, bzip2, zip).
+# Also used as the runtime image for constrained engine containers
+# (see harness/run_engine.sh).
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    clang \
+    libclang-rt-14-dev \
+    llvm \
+    make \
+    git \
+    python3 \
+    python3-numpy \
+    p7zip-full \
+    zopfli \
+    xz-utils \
+    bzip2 \
+    zip \
+    util-linux \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+CMD ["bash"]

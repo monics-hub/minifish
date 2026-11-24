@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>minifish arena</title>
+<style>
+  :root { --light:#f0d9b5; --dark:#b58863; --hl:#829769; --last:#cdd26a; }
+  body { font-family: system-ui, sans-serif; background:#2b2b2b; color:#eee;
+         display:flex; gap:24px; justify-content:center; padding:24px; flex-wrap:wrap; }
+  #board { display:grid; grid-template-columns:repeat(8,64px); grid-template-rows:repeat(8,64px);
+           border:4px solid #1a1a1a; width:512px; height:512px; }
+  .sq { width:64px; height:64px; display:flex; align-items:center; justify-content:center;
+        font-size:46px; cursor:pointer; user-select:none; line-height:1; }
+  .sq.light { background:var(--light); } .sq.dark { background:var(--dark); }
+  .sq.sel { outline:3px solid #e2b713; outline-offset:-3px; }
+  .sq.dest::after { content:""; width:18px; height:18px; border-radius:50%;
+                    background:rgba(20,80,20,.45); position:absolute; }
+  .sq.cap { box-shadow: inset 0 0 0 5px rgba(160,30,30,.55); }
+  .sq.last { background:var(--last) !important; }
+  .sq { position:relative; }
+  .wp { color:#fff; text-shadow:0 0 2px #000, 0 1px 1px #000; }
+  .bp { color:#111; text-shadow:0 0 2px #fff3; }
+  #side { width:320px; }
+  button { background:#444; color:#eee; border:1px solid #666; border-radius:6px;
+           padding:8px 12px; margin:3px; cursor:pointer; font-size:14px; }
+  button:hover { background:#555; }
+  #status { margin:12px 0; font-size:16px; min-height:44px; }
+  #clocks { font-variant-numeric:tabular-nums; font-size:18px; margin:8px 0; }
+  #moves { background:#222; border:1px solid #444; border-radius:6px; padding:8px;
+           height:280px; overflow-y:auto; font-family:monospace; font-size:13px;
+           white-space:pre-wrap; }
+  label { font-size:13px; }
+  select, input[type=number] { background:#333; color:#eee; border:1px solid #555;
+           border-radius:4px; padding:4px; }
+  .think { color:#e2b713; }
+</style>
+</head>
+<body>
+<div id="board"></div>
+<div id="side">
+  <h2 style="margin-top:0">minifish arena</h2>
+  <div>
+    <button onclick="newGame('human','white')">Play as White</button>
+    <button onclick="newGame('human','black')">Play as Black</button>
+    <button onclick="newGame('bots')">Bot match</button>
+  </div>
+  <div style="margin:8px 0">
+    <label>Engine time:
+      <select id="tc">
+        <option value="movetime:100">100 ms/move</option>
+        <option value="movetime:300" selected>300 ms/move</option>
+        <option value="movetime:1000">1 s/move</option>
+        <option value="kaggle">Kaggle clock (10s + 0.1s delay)</option>
+      </select>
+    </label>
+  </div>
+  <div id="clocks"></div>
+  <div id="status">No game. Pick a mode.</div>
+  <div id="moves"></div>
+</div>
+
+<script>
+const PIECES = {P:"♟",N:"♞",B:"♝",R:"♜",Q:"♛",K:"♚",
+                p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚"};
+let state = null, sel = null, poll = null;
+
+function sqName(file, rank) { return "abcdefgh"[file] + (rank + 1); }
+
+function parseFen(fen) {
+  const map = {};
+  const rows = fen.split(" ")[0].split("/");
+  for (let r = 0; r < 8; r++) {
+    let f = 0;
+    for (const ch of rows[r]) {
+      if (/\d/.test(ch)) f += +ch;
+      else { map[sqName(f, 7 - r)] = ch; f++; }
+    }
+  }
+  return map;
+}
+
+function render() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+  if (!state) return;
+  const pos = parseFen(state.fen);
+  const flipped = state.mode === "human" && state.human_color === "black";
+  const lastFrom = state.last_move ? state.last_move.slice(0,2) : null;
+  const lastTo   = state.last_move ? state.last_move.slice(2,4) : null;
+  const dests = sel ? state.legal.filter(u => u.startsWith(sel)).map(u => u.slice(2,4)) : [];
+  for (let i = 0; i < 64; i++) {
+    const r = flipped ? (i >> 3) : 7 - (i >> 3);
+    const f = flipped ? 7 - (i & 7) : i & 7;
+    const name = sqName(f, r);
+    const d = document.createElement("div");
+    d.className = "sq " + (((r + f) % 2) ? "light" : "dark");
+    if (name === lastFrom || name === lastTo) d.classList.add("last");
+    if (name === sel) d.classList.add("sel");
+    if (dests.includes(name)) d.classList.add(pos[name] ? "cap" : "dest");
+    const pc = pos[name];
+    if (pc) {
+      d.textContent = PIECES[pc];
+      d.classList.add(pc === pc.toUpperCase() ? "wp" : "bp");
+    }
+    d.onclick = () => click(name);
+    board.appendChild(d);
+  }
+  const st = document.getElementById("status");
+  if (state.result) {
+    st.innerHTML = `<b>${state.result}</b> — ${state.reason}`;
+    stopPoll();
+  } else if (state.thinking) {
+    st.innerHTML = `<span class="think">engine thinking…</span>`;
+  } else {
+    st.textContent = `${state.turn} to move` + (state.check ? " — check!" : "");
+  }
+  const ck = document.getElementById("clocks");
+  ck.textContent = state.kaggle_clock
+    ? `⏱ white ${state.clocks.white.toFixed(1)}s   black ${state.clocks.black.toFixed(1)}s`
+    : "";
+  const mv = document.getElementById("moves");
+  let txt = "";
+  state.history.forEach((m, i) => {
+    if (i % 2 === 0) txt += `${1 + i / 2}. `;
+    txt += m + (i % 2 ? "\n" : " ");
+  });
+  mv.textContent = txt;
+  mv.scrollTop = mv.scrollHeight;
+}
+
+async function click(name) {
+  if (!state || state.result || state.mode !== "human") return;
+  if (state.turn !== state.human_color || state.thinking) return;
+  if (sel && sel !== name) {
+    let uci = sel + name;
+    const legal = state.legal;
+    if (!legal.includes(uci) && legal.includes(uci + "q")) uci += "q"; // auto-queen
+    if (legal.includes(uci)) {
+      sel = null;
+      const r = await fetch("/api/move", {method:"POST",
+        body: JSON.stringify({id: state.id, uci})});
+      if (r.ok) { state = await r.json(); render(); startPoll(); }
+      return;
+    }
+  }
+  sel = state.legal.some(u => u.startsWith(name)) ? name : null;
+  render();
+}
+
+async function newGame(mode, color) {
+  stopPoll();
+  const tc = document.getElementById("tc").value;
+  const body = {mode, human_color: color || "white",
+                kaggle_clock: tc === "kaggle",
+                movetime: tc.startsWith("movetime") ? +tc.split(":")[1] : 300};
+  const r = await fetch("/api/new", {method:"POST", body: JSON.stringify(body)});
+  state = await r.json();
+  sel = null;
+  render();
+  startPoll();
+}
+
+function startPoll() {
+  stopPoll();
+  poll = setInterval(async () => {
+    if (!state || state.result) { stopPoll(); return; }
+    const r = await fetch("/api/state?id=" + state.id);
+    if (r.ok) { state = await r.json(); render(); }
+  }, 400);
+}
+function stopPoll() { if (poll) clearInterval(poll); poll = null; }
+</script>
+</body>
+</html>

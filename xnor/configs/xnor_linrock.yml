@@ -1,0 +1,10 @@
+# xnor_1x24_fp_ends trained with linrock's data and recipe (minifish/xnor).
+# Same architecture as ../../../xnorchess/configs/xnor_1x24_fp_ends.yml (binary body, int8 first
+# conv and 1x1 policy conv); only the run name and where checkpoints go change, so every
+# xnorchess tool (export_weights.py, c/xnorc, c/package.sh, uci.py) reads these networks with
+#   --config <this file> --model <checkpoint>
+base: ../../../xnorchess/configs/xnor_1x24_fp_ends.yml
+run_name: xnor_linrock
+models_dir: ../results/runs
+model: ../results/runs/xnor_linrock-seed1/stage2-final.pt
+c_model: ../results/runs/xnor_linrock-seed1/stage2-final.packed.bin

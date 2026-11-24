@@ -1,0 +1,23 @@
+# Faithful replica of the Kaggle agent runtime:
+# - Python + 7z available (linrock's main.py decompresses e.7z with 7z at runtime)
+# - submission extracted to /kaggle_simulations/agent/ exactly like Kaggle does
+# Resource limits (5 MiB RAM, single ~2.2GHz core) are applied at `docker run`
+# time by harness/run_kaggle_agent.sh, not baked into the image.
+# trixie base: the submission binary is built with clang 19 on trixie
+# (glibc 2.41), so the runtime needs a matching-or-newer glibc.
+FROM python:3.12-slim-trixie
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    p7zip-full \
+    util-linux \
+    libatomic1 \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /kaggle_simulations/agent
+WORKDIR /kaggle_simulations/agent
+
+# The agent driver emulates the kaggle-environments observation loop:
+# it reads observations as JSON lines on stdin and prints the chosen move.
+COPY harness/agent_driver.py /agent_driver.py
+
+CMD ["python3", "/agent_driver.py"]

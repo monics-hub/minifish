@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "gui",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["gui/server.py", "--port", "8000"],
+      "port": 8000
+    }
+  ]
+}

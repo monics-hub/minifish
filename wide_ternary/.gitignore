@@ -1,0 +1,5 @@
+results/
+eval/bin/
+eval/books/
+__pycache__/
+*.pyc

@@ -1,0 +1,12 @@
+# Bot A training / export / tests on an NVIDIA GPU (e.g. DigitalOcean RTX 4000 Ada droplet).
+# PyTorch with CUDA 12.4, numpy, python-chess, PyYAML (xnor/ reads xnorchess configs), zstd (streams .bullet.bin.zst), 7z/xz (sizes).
+#   wide_ternary/run.sh --build        builds this image as "wide-ternary-gpu"
+FROM pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      zstd p7zip-full xz-utils curl ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir "numpy<2.3" chess==1.11.2 pyyaml==6.0.2
+
+WORKDIR /work
+CMD ["bash"]

@@ -13,6 +13,8 @@
 # JOBS files download at the same time (default 6). Downloads resume (curl -C -): rerun the
 # same command after an interruption. A file counts as done once "<file>.ok" exists next to it.
 # HF_TOKEN, if set, is sent to Hugging Face (not needed: the dataset is public).
+# ONLY="S1/UHO.pdist.iter-1 S2/..." downloads only the files whose path starts with one of these
+# (the Bot A droplet fetches the pilot's file first, at full bandwidth, then everything else).
 set -eu
 DIR="${1:?usage: get_data.sh <data_dir> [--decompress]}"
 DECOMP="${2:-}"
@@ -24,6 +26,12 @@ for i in $(seq 1 10); do files+=("S1/UHO.pdist.iter-$i.bullet.bin.zst"); done
 for i in $(seq 1 12); do
   files+=("S2/test77nov-unfilt-test79-maraprmay-v6-dd.skip-see-ge0.wdl-pdist.iter-$i.bullet.bin.zst")
 done
+
+if [ -n "${ONLY:-}" ]; then
+  keep=()
+  for f in "${files[@]}"; do for o in $ONLY; do case "$f" in "$o"*) keep+=("$f") ;; esac; done; done
+  files=("${keep[@]}")
+fi
 
 fetch() {   # <relative path of one .zst file>
   local f="$1" bin="$DIR/${1%.zst}" auth=()

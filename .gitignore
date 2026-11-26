@@ -45,3 +45,4 @@ xnor/**/*.pyc
 
 # Local conversation exports
 cloud/droplet_setup_conversation.md
+cloud/__pycache__/

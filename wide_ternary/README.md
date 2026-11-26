@@ -6,6 +6,28 @@ the same compressed size. Everything else is linrock's: Cfish search, data,
 two-stage schedule, SCReLU, output layer, hash. Built for the RTX 4000 Ada GPU
 Droplet; everything runs in containers, and every step can be resumed.
 
+## After the HL320 run (Nov 2026): what changed
+
+The first H100 run (HL 320, 2.5× LR) trained 10 h and lost 0–9–1 to linrock. Its latent ternary
+weights were never clipped: γ grew 0.03 → 0.63 (superbatch 1) → 3.0 (end, max 26), 303 of 320
+neurons became 0/1 steps, and the loss was best at superbatch 3 (0.0121) and ended at 0.0171. Its
+export also folded γ > 1 wrongly (evals ~100,000 cp). Changes:
+
+| file | change |
+|---|---|
+| `train/model.py` | latent ternary weights clipped to ±`ft_clip` (default 1.0) after every step; `accumulators()` for diagnostics |
+| `train/train.py` | `--ft-clip`, `--stop-after-sb N` (a pilot = the first N superbatches of the real run, resumable), health monitor after every superbatch (`--health`, `--health-val`, `--health-rules`), exit 42 on a STOP |
+| `train/health.py` | the health monitor: γ, step neurons, activations, loss trend, export gap, compressibility, gradients, speed, data sanity; `health.jsonl`, `HEALTH.md`, `STOP.md` / `STOP.json` |
+| `train/export.py` | output fold uses min(γ, 1); `torch_int_forward(..., p=)`; LZMA size fallback |
+| `train/prune.py` | remove zero-output neurons (lossless) or the least important ones (to fit 64 KiB) |
+| `hl_search.py` | HL choice: guess → pilot → real submission size → health-gated regression → second pilot (`../cloud/bota/README.md`) |
+| `finalize.py` | after training: submission ≤ 64 KiB, bit-exact test, match engine, `final/FINAL.md` |
+| `level0/get_data.sh` | `ONLY=...` downloads a subset (the pilot's file first) |
+
+CPU check (sample data, HL 256, batch 4096, 3,300 steps): 2.5× LR without clip γ mean 0.31 and rising,
+loss 0.0135; 2.5× with clip 1.0 the same loss, γ max held lower; **1× with clip 1.0: γ mean 0.17,
+loss 0.0121**. The cloud pipeline therefore defaults to `--lr-mult 1`.
+
 ## What is here
 
 | path | what |

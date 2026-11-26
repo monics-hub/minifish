@@ -27,6 +27,7 @@ import math
 import os
 import random
 import re
+import sys
 import time
 
 import numpy as np
@@ -34,7 +35,8 @@ import torch
 
 from data import device_loader, next_batch
 from devices import default_device, synchronize
-from model import BotA, loss_fn
+from health import EXIT_STOP, HealthMonitor
+from model import FT_CLIP, BotA, loss_fn
 
 LINROCK = dict(s1_lr=0.0015, s2_lr=0.000125, s1_sb=100, s2_sb=120, batch_size=16384, batches_per_sb=6104,
                wd=0.01, s2_wdl_end=0.1)
@@ -81,6 +83,9 @@ def main():
     p.add_argument("--delta-factor", type=float, default=0.75)
     p.add_argument("--export-aware", action="store_true",
                    help="also train with the export roundings of beta_i and T_i (straight-through)")
+    p.add_argument("--ft-clip", type=float, default=FT_CLIP,
+                   help="clip the latent ternary weights to +-this after every step (gamma <= ft_clip); "
+                        "0 = no clip (the collapsed HL320 run)")
     p.add_argument("--lr-mult", type=float, default=2.5, help="peak LR = lr_mult x linrock's (spec: 2-3)")
     p.add_argument("--lr-schedule", default="linear", choices=["linear", "cosine"])
     p.add_argument("--wd-s1", type=float, default=LINROCK["wd"])
@@ -90,7 +95,14 @@ def main():
     p.add_argument("--batch-size", type=int, default=LINROCK["batch_size"])
     p.add_argument("--batches-per-sb", type=int, default=LINROCK["batches_per_sb"])
     p.add_argument("--s2-wdl-end", type=float, default=LINROCK["s2_wdl_end"])
+    p.add_argument("--stop-after-sb", type=int, default=0, metavar="N",
+                   help="pilot: stop after superbatch N of stage 1, with the FULL run's schedule (LR does not "
+                        "decay to 0), so the full run can later resume from latest.pt; 0 = train everything")
     p.add_argument("--save-rate", type=int, default=10, help="keep a checkpoint every N superbatches")
+    p.add_argument("--health", default="on", choices=["on", "off"],
+                   help="health monitor after every superbatch (health.py): STOP.md + exit 42 on a training bug")
+    p.add_argument("--health-val", type=int, default=65536, help="validation positions of the health monitor")
+    p.add_argument("--health-rules", help="JSON file overriding health.DEFAULT_RULES entries")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--device", default=default_device())
     p.add_argument("--compile", action="store_true", help="torch.compile the model (faster on GPU)")
@@ -111,7 +123,8 @@ def main():
     random.seed(args.seed)
     torch.backends.cuda.matmul.allow_tf32 = False      # keep fp32 everywhere (export fidelity)
     dev = torch.device(args.device)
-    model = BotA(args.hidden, args.quant, args.activation, args.delta_factor, args.export_aware).to(dev)
+    model = BotA(args.hidden, args.quant, args.activation, args.delta_factor, args.export_aware,
+                 args.ft_clip).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=1e-3, betas=(0.9, 0.999), weight_decay=args.wd_s1)
     state = {"stage": stages[0], "sb_done": 0, "loader": {"file_index": 0, "offset": 0}}
 
@@ -153,6 +166,15 @@ def main():
         loader.close()
         return
     log = open(os.path.join(args.out, "train_log.jsonl"), "a")
+    monitor = None
+    if args.health == "on" and args.quant == "ternary":
+        monitor = HealthMonitor(args.out, model, args, dev, args.health_val, args.health_rules)
+
+    def stop(loader):
+        loader.close()
+        log.close()
+        print(f"STOPPED by the health monitor: see {args.out}/STOP.md", flush=True)
+        sys.exit(EXIT_STOP)
 
     for stage in stages:
         if stage < state["stage"]:
@@ -163,6 +185,8 @@ def main():
         for g in opt.param_groups:
             g["weight_decay"] = wd
         loader = device_loader(data[stage], args.batch_size, dev, **state["loader"])
+        if monitor and any(lv == "stop" for lv, _ in monitor.set_stage(stage, data[stage])):
+            stop(loader)
         print(f"stage {stage}: {total} superbatches x {args.batches_per_sb} x {args.batch_size}, "
               f"peak lr {peak:g} ({args.lr_schedule}), weight decay {wd}, {len(data[stage])} data file(s)",
               flush=True)
@@ -173,11 +197,15 @@ def main():
                 g["lr"] = lr
             t0 = time.time()
             run_loss = torch.zeros((), device=dev)
-            for _ in range(args.batches_per_sb):
+            grad_norms = {}
+            for b in range(args.batches_per_sb):
                 f_us, f_them, score, result = next_batch(loader, dev)
                 loss = loss_fn(step_model(f_us, f_them), score, result, wdl)
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
+                if monitor and b == args.batches_per_sb - 1:       # last batch: gradient norms
+                    grad_norms = {f"grad_norm_{n.replace('.', '_')}": q.grad.norm().item()
+                                  for n, q in model.named_parameters() if q.grad is not None}
                 opt.step()
                 model.clip_weights()
                 run_loss += loss.detach()
@@ -194,6 +222,17 @@ def main():
             save(latest, ck)
             if sb % args.save_rate == 0 or sb == total:
                 save(os.path.join(args.out, f"stage{stage}-sb{sb}.pt"), ck)
+            if monitor:
+                nonfinite = any(not math.isfinite(v) for v in grad_norms.values())
+                if monitor.after_superbatch(stage, sb, entry["loss"], lr, wdl, entry["pos_per_s"], grad_norms,
+                                            nonfinite) == "STOP":
+                    stop(loader)
+            if args.stop_after_sb and stage == 1 and sb >= args.stop_after_sb and sb < total:
+                print(f"pilot: stopped after stage 1 superbatch {sb} (resume with the same command "
+                      f"without --stop-after-sb)", flush=True)
+                loader.close()
+                log.close()
+                return
         loader.close()
         state = {"stage": stage + 1, "sb_done": 0, "loader": {"file_index": 0, "offset": 0}}
         ck["state"] = state

@@ -11,13 +11,20 @@ Feature-transformer quantizer (spec item 2), per hidden neuron i:
     backward : straight-through to the latent W (identity), and gamma_i is NOT
                detached, so the gradient also reaches W through gamma_i
                (Bi-Real-style magnitude-aware gradient). The surviving set is a
-               step function (no gradient). Latent W stays float32, never clipped.
+               step function (no gradient). Latent W stays float32 and is clipped to
+               +-ft_clip after every step (see clip_weights).
 
 Everything else is linrock's (bullet config + training/pytorch/model.py):
 activation SCReLU = clamp(x, 0, 1)^2 (or CReLU = clamp(x, 0, 1) with
 --activation crelu), output layer 2*HL -> 1, loss |sigmoid(pred) - target|^2.6,
 target = wdl * result + (1 - wdl) * sigmoid(score / 340), output layer and
 feature-transformer bias clipped to +-1.98 after every step.
+
+Latent ternary weights are clipped to +-ft_clip (default FT_CLIP = 1.0), so gamma_i <= ft_clip.
+Without it (the HL320 run of Nov 2026) AdamW grew the latent weights without bound: gamma went
+from 0.03 to 0.63 in the first superbatch and to 3.0 (max 26) by the end, every neuron became a
+0/1 step (T_i = round(1/gamma_i) = 1), the loss rose from 0.0121 (superbatch 3) to 0.017 and never
+recovered. ft_clip = 0 reproduces that (no clip); keep it for experiments only.
 
 quant="none" gives linrock's float network (all weights clipped to +-1.98): the
 same trainer can then reproduce Level 0 in PyTorch as a control.
@@ -38,11 +45,12 @@ from devices import ft_sum
 EVAL_SCALE = 340.0
 LOSS_POW = 2.6
 WEIGHT_CLIP = 1.98
+FT_CLIP = 1.0          # latent ternary weights: gamma_i <= 1, so T_i = round(1/gamma_i) >= 1
 
 
 class BotA(nn.Module):
     def __init__(self, hidden=256, quant="ternary", activation="screlu", delta_factor=0.75,
-                 export_aware=False):
+                 export_aware=False, ft_clip=FT_CLIP):
         super().__init__()
         # export_aware: also apply the export roundings of the bias (beta_i = round(b_i/gamma_i))
         # and of the activation ceiling (T_i = round(1/gamma_i)) during training, with
@@ -53,6 +61,7 @@ class BotA(nn.Module):
         if activation not in ("screlu", "crelu"):
             raise ValueError("activation must be screlu or crelu")
         self.hidden, self.quant, self.activation, self.delta_factor = hidden, quant, activation, delta_factor
+        self.ft_clip = ft_clip
         bound = 1.0 / math.sqrt(768)                       # nn.Linear default, as the replica
         self.ft_weight = nn.Parameter(torch.empty(hidden, 768).uniform_(-bound, bound))
         self.ft_bias = nn.Parameter(torch.empty(hidden).uniform_(-bound, bound))
@@ -91,6 +100,12 @@ class BotA(nn.Module):
     def forward(self, f_us, f_them):
         """f_us, f_them: int64 [B, S] feature indices, PAD for empty slots. Returns the
         network output in bullet units (eval = output * 340)."""
+        a_us, a_them, ceiling = self.accumulators(f_us, f_them)
+        h = torch.cat([self.act(a_us, ceiling), self.act(a_them, ceiling)], 1)
+        return self.out(h).squeeze(1)
+
+    def accumulators(self, f_us, f_them):
+        """Pre-activation accumulators (a_us, a_them [B, HL]) and the activation ceiling."""
         ceiling = 1.0
         bias = self.ft_bias
         if self.export_aware:
@@ -104,8 +119,7 @@ class BotA(nn.Module):
         table = torch.cat([W.t(), W.new_zeros(1, self.hidden)], 0)   # row PAD = 0
         a_us = ft_sum(f_us, table, PAD) + bias
         a_them = ft_sum(f_them, table, PAD) + bias
-        h = torch.cat([self.act(a_us, ceiling), self.act(a_them, ceiling)], 1)
-        return self.out(h).squeeze(1)
+        return a_us, a_them, ceiling
 
     def clip_weights(self):
         with torch.no_grad():
@@ -114,6 +128,8 @@ class BotA(nn.Module):
             self.ft_bias.clamp_(-WEIGHT_CLIP, WEIGHT_CLIP)
             if self.quant == "none":
                 self.ft_weight.clamp_(-WEIGHT_CLIP, WEIGHT_CLIP)
+            elif self.ft_clip > 0:                          # ternary latent weights (gamma <= ft_clip)
+                self.ft_weight.clamp_(-self.ft_clip, self.ft_clip)
             self.ft_weight[:, ~self.valid] = 0.0
 
     # ---- statistics ---------------------------------------------------------------------

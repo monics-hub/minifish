@@ -60,7 +60,8 @@ def load_model(path, device="cpu"):
     ck = torch.load(path, map_location=device, weights_only=False)
     a = ck.get("args", {})
     m = BotA(a.get("hidden", ck["model"]["ft_weight"].shape[0]), a.get("quant", "ternary"),
-             a.get("activation", "screlu"), a.get("delta_factor", 0.75), a.get("export_aware", False))
+             a.get("activation", "screlu"), a.get("delta_factor", 0.75), a.get("export_aware", False),
+             a.get("ft_clip", 0.0))   # checkpoints from before ft_clip existed were trained without it
     m.load_state_dict(ck["model"])
     return m.eval()
 
@@ -83,7 +84,10 @@ def integerize(model):
     info["beta_clamped"] = int((np.abs(beta) > 32000).sum())
     beta = np.clip(beta, -32000, 32000)
     w = model.out.weight.cpu().double().numpy().reshape(-1)  # [2HL]
-    g2 = np.concatenate([gamma, gamma])
+    # One integer step of c_i is worth gamma_i, but the activation saturates at 1: when
+    # gamma_i > 1 (T_i clamped to 1) a firing neuron is worth 1, not gamma_i.
+    unit = np.minimum(gamma, 1.0)
+    g2 = np.concatenate([unit, unit])
     v = w * (g2 * g2 if model.activation == "screlu" else g2)
     S = 127.0 / max(np.abs(v).max(), 1e-12)
     q = np.clip(rround(v * S), -127, 127)
@@ -177,10 +181,11 @@ def eval_int(p, us, them):
 
 
 @torch.no_grad()
-def torch_int_forward(model, f_us, f_them):
+def torch_int_forward(model, f_us, f_them, p=None):
     """The fake-quantized PyTorch forward with every export rounding applied (beta, T,
-    int8 output, final scale), in exact int64 arithmetic: what the C engine computes."""
-    p = integerize(model)
+    int8 output, final scale), in exact int64 arithmetic: what the C engine computes.
+    p: integerize(model), if already computed."""
+    p = integerize(model) if p is None else p
     dev = f_us.device
     Wq = torch.from_numpy(p["Wq"].astype(np.int64)).to(dev)
     table = torch.cat([Wq.t(), torch.zeros(1, p["hl"], dtype=torch.int64, device=dev)])
@@ -210,7 +215,9 @@ def compressed_size(path):
         if shutil.which("xz"):
             data = subprocess.run(["xz", "-9e", "-c", path], check=True, capture_output=True).stdout
             return len(data), "xz"
-    return None, None
+    import lzma
+    with open(path, "rb") as f:
+        return len(lzma.compress(f.read(), preset=9 | lzma.PRESET_EXTREME)), "xz"
 
 
 def stats(p, path):
@@ -252,7 +259,7 @@ def main():
     for k, v in s.items():
         print(f"{k:28s} {v}")
     if p["info"]["T_clamped"]:
-        print(f"WARNING: {p['info']['T_clamped']} neurons had 1/gamma > {T_MAX} (clamped)")
+        print(f"WARNING: {p['info']['T_clamped']} neurons had T = round(1/gamma) outside [1, {T_MAX}] (clamped)")
     print(f"wrote {out}")
 
 

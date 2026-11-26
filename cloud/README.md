@@ -1,5 +1,8 @@
 # H100 droplet: one command from boot to trained networks
 
+> **Bot A only, with a training-bug alarm:** see [`bota/README.md`](bota/README.md)
+> (`cloud/bota/launch.sh <ip>`). This page describes the first pipeline (xnor, Bot A, Bot D).
+
 The droplet trains **xnor → Bot A → Bot D** unattended. Bots B and C are not trained.
 
 Two computers, two roles:

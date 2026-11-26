@@ -15,7 +15,8 @@ rate limit; one commit every few minutes means at most that much training is eve
 
 A file is uploaded only if it did not change while it was being read (no half-written
 checkpoints). Failed uploads are retried at the next pass. --once does a single pass and exits
-non-zero if anything failed (used for the final upload). Needs huggingface_hub and HF_TOKEN.
+non-zero if anything failed (used for the final upload). --put LOCAL=PATH_IN_REPO uploads single
+files to an exact place (e.g. an alarm file to <prefix>/STOP.md). Needs huggingface_hub and HF_TOKEN.
 """
 import argparse
 import os
@@ -30,9 +31,15 @@ def log(msg):
     print(time.strftime("%H:%M:%S"), "[hf_sync]", msg, flush=True)
 
 
-def scan(folders):
+def scan(folders, puts=()):
     """{local path: (size, mtime_ns, path in repo)} for every file under the watched folders."""
     out = {}
+    for local, path_in_repo in puts:
+        try:
+            st = os.stat(local)
+            out[local] = (st.st_size, st.st_mtime_ns, path_in_repo)
+        except FileNotFoundError:
+            pass
     for local_root, repo_root in folders:
         if not os.path.isdir(local_root):
             continue
@@ -65,9 +72,9 @@ def read_stable(path, size, mtime_ns):
     return data
 
 
-def one_pass(api, repo, folders, sent):
+def one_pass(api, repo, folders, sent, puts=()):
     from huggingface_hub import CommitOperationAdd
-    now = scan(folders)
+    now = scan(folders, puts)
     changed = {p: v for p, v in now.items() if sent.get(p) != v[:2]}
     if not changed:
         return True
@@ -100,6 +107,8 @@ def main():
     ap.add_argument("--prefix", required=True, help="top folder in the repo for this droplet run")
     ap.add_argument("--watch", nargs="*", default=[], help="folders relative to --root")
     ap.add_argument("--watch-abs", nargs="*", default=[], help="folders uploaded under <prefix>/logs/<name>")
+    ap.add_argument("--put", nargs="*", default=[], metavar="LOCAL=PATH_IN_REPO",
+                    help="single files uploaded to exactly PATH_IN_REPO")
     ap.add_argument("--every", type=int, default=300)
     ap.add_argument("--once", action="store_true")
     args = ap.parse_args()
@@ -110,15 +119,16 @@ def main():
 
     folders = [(os.path.join(args.root, w), f"{args.prefix}/{w.strip('/')}") for w in args.watch]
     folders += [(w, f"{args.prefix}/logs/{os.path.basename(w.rstrip('/'))}") for w in args.watch_abs]
+    puts = [tuple(x.split("=", 1)) for x in args.put]
     sent = {}
     if args.once:
-        ok = one_pass(api, args.repo, folders, sent)
+        ok = one_pass(api, args.repo, folders, sent, puts)
         if ok:                      # a file that was being written: one more try
-            ok = one_pass(api, args.repo, folders, sent)
+            ok = one_pass(api, args.repo, folders, sent, puts)
         sys.exit(0 if ok else 1)
     log(f"watching {len(folders)} folder(s), every {args.every} s -> {args.repo}/{args.prefix}")
     while True:
-        one_pass(api, args.repo, folders, sent)
+        one_pass(api, args.repo, folders, sent, puts)
         time.sleep(args.every)
 
 

@@ -1,0 +1,16 @@
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/ubuntu/Documentos/Chess/minifish/.venv, got /home/ubuntu/Documentos/Chess/minifish/harness/../.venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/ubuntu/Documentos/Chess/minifish/.venv, got /home/ubuntu/Documentos/Chess/minifish/harness/../.venv
+game 1: engine1 as white scored 0.0 (checkmate, 54 moves) | W-L-D 0-1-0  elo -2400.0 +/- 658.7
+game 2: engine1 as black scored 0.0 (checkmate, 50 moves) | W-L-D 0-2-0  elo -2400.0 +/- 628.5
+game 3: engine1 as white scored 0.5 (threefold_repetition, 43 moves) | W-L-D 0-2-1  elo -279.6 +/- 1231.0
+game 4: engine1 as black scored 0.0 (checkmate, 59 moves) | W-L-D 0-3-1  elo -338.0 +/- 1182.3
+game 5: engine1 as white scored 0.0 (checkmate, 53 moves) | W-L-D 0-4-1  elo -381.7 +/- 1151.1
+game 6: engine1 as black scored 0.0 (checkmate, 54 moves) | W-L-D 0-5-1  elo -416.6 +/- 1128.3
+game 7: engine1 as white scored 0.0 (checkmate, 49 moves) | W-L-D 0-6-1  elo -445.6 +/- 1110.1
+<UciProtocol (pid=39706)>: stderr >> double free or corruption (out)
+game 8: engine1 as black scored 0.0 (checkmate, 65 moves) | W-L-D 0-7-1  elo -470.4 +/- 1095.2
+game 9: engine1 as white scored 0.0 (checkmate, 53 moves) | W-L-D 0-8-1  elo -492.2 +/- 1082.4
+<UciProtocol (pid=39819)>: stderr >> munmap_chunk(): invalid pointer
+game 10: engine1 as black scored 0.0 (checkmate, 61 moves) | W-L-D 0-9-1  elo -511.5 +/- 1071.3
+
+final: engine1 vs engine2  W-L-D 0-9-1  elo -511.5 +/- 1071.3

@@ -133,7 +133,7 @@ def main():
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["opt"])
         state = ck["state"]
-        torch.set_rng_state(ck["rng"])
+        torch.set_rng_state(ck["rng"].cpu())
         print(f"resumed {latest}: stage {state['stage']}, superbatch {state['sb_done']}")
     elif args.init:
         ck = torch.load(args.init, map_location=dev, weights_only=False)

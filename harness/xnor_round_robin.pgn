@@ -1,0 +1,76 @@
+[Event "xnor round robin, Kaggle clock 10s+0.1s delay"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "xnor-joint"]
+[Black "xnor-detached"]
+[Result "1-0"]
+
+1. d4 d5 2. Nf3 Nc6 3. e3 Nf6 4. Bd3 h5 5. O-O g5 6. Nxg5 e6 7. Qxh5 Nxh5 8. Nd2 e5 9. dxe5 b6 10. f4 Qe7 11. Ndf3 d4 12. exd4 a5 13. Be3 Bd7 14. d5 Bf5 15. Bxf5 Nxe5 16. fxe5 Qxg5 17. Nxg5 f6 18. exf6 Nxf6 19. Bd4 Nxd5 20. Ne6 c5 21. Be5 Rxh2 22. Kxh2 c4 23. Rad1 c3 24. Rxd5 cxb2 25. Bc7 b1=Q 26. Bxb6 Qxc2 27. Nxf8 Kxf8 28. Bd3+ Ke8 29. Bxc2 a4 30. Rff5 a3 31. Be3 Ke7 32. Rde5+ Kd6 33. Rc5 Ra7 34. Bf4+ Ke6 35. Rg5 Rg7 36. Rxg7 Kf6 37. Rgc7 Ke6 38. R5c6+ Kd5 39. Rd6# 1-0
+
+[Event "xnor round robin, Kaggle clock 10s+0.1s delay"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "xnor-joint"]
+[Black "xnor-ccrl (fp_ends, Python-trained)"]
+[Result "1/2-1/2"]
+
+1. d4 d5 2. Nf3 Nf6 3. e3 c5 4. Bd3 Nc6 5. O-O c4 6. Be2 e6 7. Nc3 Be7 8. Bxc4 dxc4 9. Qe2 O-O 10. Qxc4 Qd5 11. Qxd5 exd5 12. Bd2 Bf5 13. Rfd1 Rfd8 14. Ne5 g6 15. Nxc6 bxc6 16. Ne2 Ne4 17. Be1 Bg5 18. Bb4 Nxf2 19. Kxf2 a5 20. Bc5 a4 21. Rac1 Ra6 22. Ke1 Bxe3 23. Rd3 Bg5 24. Rg3 h6 25. Rf3 Be4 26. Rf2 Ra5 27. c3 Rb5 28. Ng3 Bd3 29. Rd2 Bc4 30. Rf2 Bxa2 31. Rxf7 Kxf7 32. Kf1 Kf6 33. Bd6 Rxd6 34. Rc2 Bb3 35. Re2 h5 36. Ke1 h4 37. Nf1 h3 38. gxh3 Bf4 39. Kf2 a3 40. bxa3 Bc4 41. Nd2 Bd3 42. Re3 Bc2 43. Rf3 Kf5 44. Kf1 g5 45. a4 Ra5 46. Rf2 Rxa4 47. Nf3 Bd3+ 48. Kg2 Bc4 49. Kh1 Ra3 50. Rf1 Ra2 51. Nd2 Rxd2 52. Re1 Bd3 53. Re7 Rg6 54. Rc7 Re6 55. Rc8 Bc4 56. Rc7 Ke4 57. Rf7 Rh6 58. Re7+ Kd3 59. Rd7 Ke2 60. Rd6 Rxd6 61. Kg2 Rd1 62. h4 gxh4 63. Kh3 Ke1 64. Kg4 Bxh2 65. Kxh4 Kd2 66. Kg5 Kd3 67. Kf5 Ke2 68. Kg5 Ke1 69. Kh5 Kf1 70. Kg4 Bd3 71. Kf3 Bc4 72. Kg4 Rf6 73. Kg5 Bc7 74. Kxf6 Bd6 75. Ke6 Bf4 76. Kf5 Bg3 77. Kg4 Bh2 78. Kf3 Bc7 79. Kg4 Ke2 80. Kf5 Kd3 81. Kf6 Bd6 82. Ke6 Bf4 83. Kd7 c5 84. dxc5 Ke2 85. Kc8 Ke1 86. Kd7 Kd2 87. Kc8 Kxc3 88. Kd7 Kd2 89. Kc8 d4 90. Kd7 d3 91. Kc8 Ke1 92. Kd7 d2 93. Kc8 Bd3 94. Kd7 Be2 95. Kc8 Kf1 96. Kd7 Bg4+ 97. Ke8 Re1+ 98. Kf7 d1=Q 99. Kg8 Qd5+ 100. Kh8 Bg3 101. Kg7 Ke2 102. Kh8 Ke3 103. Kg7 Qd4+ 104. Kf8 Qd8+ 105. Kg7 Qe7+ 106. Kg6 Qxc5 107. Kf7 Kf2 108. Kf6 Bf3 109. Kf7 Ke3 110. Ke8 Qd4 111. Kf7 Qd3 112. Ke8 Qd2 113. Kf7 Bg2 114. Ke8 Qd6 115. Kf7 Qd5+ 116. Ke8 Qd4 117. Kf7 Qd2 118. Ke8 Ke2 119. Kf7 1/2-1/2
+
+[Event "xnor round robin, Kaggle clock 10s+0.1s delay"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "xnor-ccrl (fp_ends, Python-trained)"]
+[Black "xnor-joint"]
+[Result "1/2-1/2"]
+
+1. e4 Nf6 2. d4 e6 3. e5 Nd5 4. c4 Nb6 5. Nc3 Nc6 6. Nf3 Be7 7. Be2 O-O 8. O-O d6 9. Bf4 dxe5 10. dxe5 Bc5 11. Ne4 Be7 12. c5 Nd5 13. Bg3 Bxc5 14. Nxc5 Qe7 15. Ne4 Bd7 16. Qc2 Rfd8 17. Rad1 Ndb4 18. Qc3 Nxa2 19. Qc4 Nab4 20. Qc5 Qxc5 21. Nxc5 Be8 22. Ne4 Nc2 23. Nf6+ gxf6 24. exf6 Rd5 25. Rxd5 exd5 26. Rd1 Bd7 27. Rxd5 Be6 28. Rg5+ Kf8 29. Bd3 Ne1 30. Be2 Nxf3+ 31. Bxf3 Rd8 32. Rh5 Rd5 33. Bxd5 Bxd5 34. Rxd5 Ke8 35. Rh5 Kd7 36. Rxh7 Ke6 37. Bxc7 Kxf6 38. Bd6 Ke6 39. Bc5 Ne5 40. Bxa7 Nd3 41. Bd4 Kd5 42. Bf6 Ke6 43. Bg7 Nxb2 44. Rh8 Nd3 45. Rh4 Kf5 46. Rh6 Nxf2 47. Kxf2 b5 48. Rf6+ Kg5 49. Rxf7 Kg6 50. Rb7 b4 51. Ke3 b3 52. Rxb3 Kxg7 53. Rb4 Kf6 54. Kf4 Ke6 55. Re4+ Kd5 56. Kf5 Kc6 57. Rh4 Kd5 58. Kf6 Kd6 59. Rh5 Kc6 60. Kg7 Kd7 61. Rh6 Ke7 62. Rh7 Ke6 63. Kg8 Ke5 64. Rf7 Ke6 65. Rf3 Kd5 66. Kh8 Kc4 67. Kg7 Kd4 68. Rf4+ Kd3 69. Rf5 Ke4 70. Rf6 Ke5 71. Rf8 Ke4 72. Kg8 Ke3 73. Kf7 Kf2 74. g3 Kg2 75. Kg8 Kxh2 76. g4 Kg3 77. g5 Kh4 78. g6 Kg5 79. g7 Kg6 80. Kh8 Kg5 81. g8=R+ Kh5 82. Kg7 Kg5 83. Rd8 Kf5 84. Kf8 Kf6 85. Rd4 Ke5 86. Rdg4 Kf6 87. Ke8 Kf5 88. R4g5+ Kf6 89. Rg1 Ke5 90. R8g4 Kf6 91. Kf8 Kf5 92. Rg5+ Kf6 93. Rh5 Ke6 94. Kg8 Kf6 95. Kh8 Ke6 96. Rh6+ Kf5 97. Rh7 Kf6 98. Rh3 Ke5 99. Rh4 Kf5 100. Kh7 Kf6 101. Kh8 Ke5 102. Kg7 Kf5 103. Kh8 Kf6 104. Rh5 Ke6 105. Rh6+ Kf5 106. Rh7 Kf6 1/2-1/2
+
+[Event "xnor round robin, Kaggle clock 10s+0.1s delay"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "xnor-detached"]
+[Black "xnor-ccrl (fp_ends, Python-trained)"]
+[Result "0-1"]
+
+1. d4 d5 2. Nc3 Nf6 3. Nxd5 Nxd5 4. e4 Bf5 5. exf5 Nc6 6. Bd3 e6 7. fxe6 fxe6 8. h4 Qd7 9. h5 O-O-O 10. Be4 Nf6 11. Bd2 Nxe4 12. Qe2 Qd5 13. Qe3 Nxd4 14. g3 Nxc2+ 15. Kf1 Nxd2+ 16. Qxd2 Qxd2 17. h6 Rd5 18. hxg7 Bxg7 19. Rb1 Rf8 20. a3 Ne3# 0-1
+
+[Event "fp_ends vs joint, extra games, Kaggle clock"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "xnor-joint"]
+[Black "xnor-ccrl (fp_ends, Python-trained)"]
+[Result "0-1"]
+[FEN "rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 5"]
+[SetUp "1"]
+
+5. Nf3 O-O 6. Bg5 Nc6 7. Bd3 Nxd4 8. Nxd4 e5 9. Ndb5 Be6 10. O-O a6 11. Nd4 exd4 12. Ne2 c5 13. Nf4 b5 14. cxb5 axb5 15. Bxb5 Nxe4 16. Rc1 Qb6 17. Bd3 Nxg5 18. Qb3 Bxb3 19. axb3 Qc6 20. Rxc5 dxc5 21. Rd1 Be5 22. Nh3 Nxh3+ 23. gxh3 Qf3 24. Bc2 Bf4 25. Rd3 Qd5 26. Rd1 Ra2 27. Be4 Qxe4 28. Kf1 Rxb2 29. Re1 Qh1# 0-1
+
+[Event "fp_ends vs joint, extra games, Kaggle clock"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "xnor-ccrl (fp_ends, Python-trained)"]
+[Black "xnor-joint"]
+[Result "1-0"]
+[FEN "rnbqkb1r/ppp2ppp/4pn2/6B1/3Pp3/2N5/PPP2PPP/R2QKBNR w KQkq - 0 5"]
+[SetUp "1"]
+
+5. Nxe4 Nxe4 6. Nf3 Bd6 7. Bd3 O-O 8. Bxe4 h6 9. Bxh6 gxh6 10. O-O Nc6 11. c4 Bd7 12. c5 Be7 13. Qc2 Bg5 14. Nxg5 hxg5 15. Rad1 Qf6 16. Qc3 Qf4 17. Qf3 Qh4 18. g3 Qh3 19. Qf6 Qh5 20. g4 Qxg4+ 21. Bg2 Nxd4 22. Rxd4 Rad8 23. Rxg4 b6 24. Be4 Rfe8 25. c6 Bc8 26. Rxg5+ Kf8 27. Rd1 Rxd1+ 28. Kg2 Rb1 29. b3 Rb2 30. Rg6 Rxa2 31. Rh6 Rxf2+ 32. Kxf2 Kg8 33. Rh8# 1-0
+
+[Event "fp_ends vs joint, extra games, Kaggle clock"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "?"]
+[White "xnor-joint"]
+[Black "xnor-ccrl (fp_ends, Python-trained)"]
+[Result "1/2-1/2"]
+[FEN "rnbqkb1r/pp1p1ppp/5n2/2pp4/2P5/6P1/PP2PP1P/RNBQKBNR w KQkq - 0 5"]
+[SetUp "1"]
+
+5. cxd5 d6 6. Bg2 Nc6 7. dxc6 bxc6 8. Nf3 Be7 9. O-O O-O 10. Nc3 d5 11. Bg5 h6 12. Bxf6 Bxf6 13. Qxd5 cxd5 14. Rfd1 Be6 15. Rxd5 Qc7 16. Rxc5 Qxc5 17. Rd1 Rfd8 18. Ne4 Qf5 19. Nxf6+ Qxf6 20. Nd4 Rxd4 21. Rd3 Rxd3 22. exd3 Bf5 23. Bd5 Rd8 24. Be4 Bxe4 25. dxe4 Qxb2 26. e5 Qxe5 27. Kg2 Qh5 28. Kf1 Qxh2 29. Ke2 Qh1 30. Ke3 Qc6 31. Kf4 a5 32. Ke3 a4 33. Kf4 Qf6+ 34. Ke3 a3 35. Ke4 Qg6+ 36. Ke3 Qg4 37. f3 Qxg3 38. Ke2 Qg2+ 39. Ke3 Qg6 40. Kf2 Qg5 41. Ke2 Rd2+ 42. Ke1 Rd6 43. Kf2 Rd4 44. Ke2 Qd2+ 45. Kf1 Qd1+ 46. Kg2 Rd8 47. Kf2 Qd5 48. Ke3 Ra8 49. Kf4 Qd4+ 50. Kg3 Qe3 51. Kg4 Qe7 52. Kf5 Rd8 53. Kg4 Qd6 54. Kf5 Qd5+ 55. Kg4 Qd4+ 56. Kh5 Qd3 57. Kg4 Qd7+ 58. Kf4 Qe6 59. Kg3 Qg6+ 60. Kf2 Qg5 61. Ke2 Rd2+ 62. Ke1 Rd6 63. Kf2 1/2-1/2
+

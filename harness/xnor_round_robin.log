@@ -1,0 +1,10 @@
+xnor-joint (White) vs xnor-detached (Black): 1-0 (checkmate, 39 moves)
+xnor-joint (White) vs xnor-ccrl (fp_ends, Python-trained) (Black): 1/2-1/2 (threefold_repetition, 119 moves)
+  draw: one more game with colours swapped
+xnor-ccrl (fp_ends, Python-trained) (White) vs xnor-joint (Black): 1/2-1/2 (threefold_repetition, 107 moves)
+xnor-detached (White) vs xnor-ccrl (fp_ends, Python-trained) (Black): 0-1 (checkmate, 21 moves)
+
+points: {'xnor-joint': 2.0, 'xnor-ccrl (fp_ends, Python-trained)': 2.0, 'xnor-detached': 0.0}
+game 1: xnor-joint (White) vs xnor-ccrl (fp_ends, Python-trained) (Black): 0-1 (checkmate, 30 moves) | opening rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR w KQkq - 0 5
+game 2: xnor-ccrl (fp_ends, Python-trained) (White) vs xnor-joint (Black): 1-0 (checkmate, 33 moves) | opening rnbqkb1r/ppp2ppp/4pn2/6B1/3Pp3/2N5/PPP2PPP/R2QKBNR w KQkq - 0 5
+game 3: xnor-joint (White) vs xnor-ccrl (fp_ends, Python-trained) (Black): 1/2-1/2 (threefold_repetition, 63 moves) | opening rnbqkb1r/pp1p1ppp/5n2/2pp4/2P5/6P1/PP2PP1P/RNBQKBNR w KQkq - 0 5
